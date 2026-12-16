@@ -528,3 +528,53 @@ class TakeoverTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class ReleasingInputTests(BackendCase):
+    """Issue 62: input to a worker whose teardown left its release UNCERTAIN used to fail CALLER_NOT_READY for ever."""
+
+    def uncertain_release(self, worker_id, descendant):
+        native = new_id()
+        self.j.db.execute("UPDATE workers SET state='RELEASING',native_id=? WHERE worker_id=?", (native, worker_id))
+        self.j.db.execute("UPDATE tasks SET state='COMPLETED' WHERE worker_id=?", (worker_id,))
+        dead = subprocess.Popen(['/bin/true']);record = None
+        while record is None:
+            try:record = identity(dead.pid).json()
+            except (ProcessLookupError, FileNotFoundError):pass
+        dead.wait(5)
+        row = self.j.one('SELECT generation FROM workers WHERE worker_id=?', (worker_id,))
+        (self.j.root / 'workers').mkdir(parents=True, exist_ok=True)
+        atomic_json(self.j.root / 'workers' / (worker_id + '.json'), dict(
+            worker_id=worker_id, generation=row['generation'], native_id=native, owner=record, native_process=record, native_descendants=[descendant],
+            cleanup=dict(state='UNCERTAIN', output_eof=True, provider_exited=True, unresolved_processes=[dict(record=descendant, state='LIVE')])))
+
+    def meta(self, request_id):
+        return dict(text='follow up', client_request_id=request_id, origin='parent-model', delivery_owner='claude-mod',
+                    claude_session=self.session, claude_agent_id='agent1', mode='queue')
+
+    async def test_input_resumes_the_worker_once_its_last_captured_birth_has_exited(self):
+        _, bound = await self.spawn()
+        straggler = subprocess.Popen(['/bin/sleep', '60'])
+        self.addCleanup(lambda: straggler.poll() is None and (straggler.kill(), straggler.wait(5)))
+        self.uncertain_release(bound['worker_id'], identity(straggler.pid).json())
+        caller = self.backend.caller()
+        # While a captured birth is live the release stays unproved and the input keeps waiting.
+        with self.assertRaises(asyncio.TimeoutError):
+            await asyncio.wait_for(self.backend.deliver(caller, bound['worker_id'], self.meta('np:live-straggler')), 1.5)
+        self.assertEqual(self.j.one('SELECT state FROM workers WHERE worker_id=?', (bound['worker_id'],))['state'], 'RELEASING')
+        straggler.kill();straggler.wait(5)
+        with patch('nativepeers.recovery.resume_worker', AsyncMock(return_value={'task_id': bound['task_id']})) as resumed:
+            value = await self.backend.deliver(caller, bound['worker_id'], self.meta('np:after-exit'))
+        self.assertEqual(value['disposition'], 'resumed')
+        resumed.assert_awaited_once()
+        self.assertEqual(self.j.one('SELECT state FROM workers WHERE worker_id=?', (bound['worker_id'],))['state'], 'RELEASED_RESUMABLE')
+
+    async def test_a_failed_result_reports_its_error(self):
+        _, bound = await self.spawn()
+        from nativepeers.worker_process import Worker
+        worker = Worker(self.j, bound['worker_id']);worker.emit = Mock();worker.bootstrap()
+        worker.claude_turn = AsyncMock(side_effect=PeerError('PERMISSION_CAPABILITY_UNKNOWN', 'profile is unknown'))
+        try:await worker.task(bound['task_id'], 'fixture')
+        except PeerError:pass
+        result = await self.backend.result(bound['worker_id'])
+        self.assertEqual((result['status'], result['error']), ('failed', dict(code='PERMISSION_CAPABILITY_UNKNOWN', message='profile is unknown')))

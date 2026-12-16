@@ -778,8 +778,34 @@ class Worker:
         self.client=None;self.provider=None;self.provider_identity=None;self.provider_descendants={};self.turn=None
         self.manifest()
 
+    def fail_unstarted(self,error):
+        """A controller that fails before a queued task's first turn closes that task's activity generation too.
+
+        The supervisor records such a task FAILED with no activity, so a mirror waiting on the generation saw
+        neither task.started nor task.terminal and waited for ever (issue 62). Each queued task of this
+        controller generation now gets both, the terminal carrying the failure. Never raises."""
+        try:
+            # A task that was running is interrupted, as the supervisor will record it.
+            self.activity.terminal('interrupted',error=dict(code='DELIVERY_UNKNOWN_AFTER_OWNER_LOSS',message='The controller failed before the task ended'))
+            from .activity.context import begin_task
+            rows=self.journal.all("SELECT task_id,task_json FROM tasks WHERE worker_id=? AND generation=? AND state='QUEUED' AND native_turn_id IS NULL ORDER BY rowid",
+                                  (self.row['worker_id'],self.row['generation']))
+            for row in rows:
+                try:spec=json.loads(row['task_json'])
+                except ValueError:spec={}
+                begin_task(self.activity,self.journal,self.row,row['task_id'],spec,str(spec.get('text') or ''))
+                self.activity.terminal('failed',error=error)
+        except Exception:pass
+
     async def close(self):
-        self.stopping=True;await self.close_provider()
+        self.stopping=True
+        try:await self.close_provider()
+        except BaseException:
+            # The writer's closure is unproved: tasks stay unsettled and capacity reserved, but what the recorder
+            # already holds still reaches activity readers, with the open generation closed.
+            self.activity.terminal('interrupted',error=dict(code=self.shutdown_reason or 'DELIVERY_UNKNOWN_AFTER_OWNER_LOSS',message='The controller stopped before the task ended'))
+            await self.activity.close()
+            raise
         from .recovery import settle_stopped_tasks
         with self.journal.transaction() as db:
             if not self.fallback_pending or self.shutdown_reason not in (None,'WORKER_RELEASED'):
@@ -830,7 +856,9 @@ async def run(worker_id,lease_fd):
             await worker.task(event['task_id'],event['text'])
             if worker.retire_after_task:break
     except Exception as error:
-        worker.emit('failed',error=error.json() if isinstance(error,PeerError) else {'code':'WORKER_CRASHED','message':str(error)[:1000]})
+        failure=error.json() if isinstance(error,PeerError) else {'code':'WORKER_CRASHED','message':str(error)[:1000]}
+        worker.fail_unstarted(failure)
+        worker.emit('failed',error=failure)
     finally:
         for reader in readers:reader.cancel()
         await worker.close()

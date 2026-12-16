@@ -428,9 +428,15 @@ class NativeBackend:
             return self.settle(caller, 'input', request_id, await self.deliver(caller, worker_id, meta))
 
     async def deliver(self, caller, worker_id, meta):
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 10;rechecked = 0.0
         while True:
             row = self.journal.one('SELECT * FROM workers WHERE worker_id=?', (worker_id,))
+            if row['state'] == 'RELEASING' and time.monotonic() - rechecked >= 1:
+                # A teardown that judged its closure UNCERTAIN is re-judged here: once every captured birth is DEAD
+                # the worker is released and this input resumes it, instead of CALLER_NOT_READY for ever (issue 62).
+                from .ownership import recheck_releasing
+                rechecked = time.monotonic()
+                if recheck_releasing(self.journal, worker_id):continue
             latest = self.journal.one('SELECT * FROM tasks WHERE worker_id=? ORDER BY rowid DESC LIMIT 1', (worker_id,))
             if row['state'] in DELIVERABLE and row['peer_key'] and mirror.supervising(self.journal, row['group_id']) or row['state'] == 'RELEASED_RESUMABLE':break
             if row['state'] in ('FAILED', 'EXITED'):
@@ -543,7 +549,8 @@ class NativeBackend:
                     effort=record.get('reasoning_effort_requested') or row['effort_requested'],
                     model_observed=record.get('model_observed'), native_id=(record.get('worker') or {}).get('native_session_id') or row['native_id'],
                     elapsed_ms=int((completed - started) * 1000) if started and completed else None, result_artifact_id=record.get('result_artifact_id'),
-                    patch_artifact=patch, changes=dict(files=changes.get('file_count') or 0, worktree=changes.get('worktree'), **stats))
+                    patch_artifact=patch, changes=dict(files=changes.get('file_count') or 0, worktree=changes.get('worktree'), **stats),
+                    error=result_error(record.get('error')))
 
     async def resume_command(self, worker_id):
         from .recovery import resume_command
@@ -733,3 +740,10 @@ def run(args):
         # Only a manifest naming this bridge is removed: another bridge may hold the same path.
         if backend:backend.release_manifest()
         if journal:journal.close()
+
+
+def result_error(error):
+    """The failure a task result records, as code and message only, so a mirror can report it."""
+    if not isinstance(error, dict) or not (error.get('code') or error.get('message')):
+        return None
+    return dict(code=str(error.get('code') or 'UNKNOWN'), message=str(error.get('message') or error.get('code') or '')[:1000])

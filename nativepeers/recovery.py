@@ -55,6 +55,9 @@ def assert_released(journal,row):
 
 def resume_command(journal,caller,worker_id,*,explain=False):
     row,_=owned_worker(journal,caller,worker_id)
+    if row.get('state')=='RELEASING':
+        from .ownership import recheck_releasing
+        if recheck_releasing(journal,worker_id):row,_=owned_worker(journal,caller,worker_id)
     from .worker_visibility import status as visibility_status
     visibility=visibility_status(row)
     if explain:
@@ -114,6 +117,8 @@ async def resume_worker(journal,caller,worker_id,text,completion_mode=None,clien
     async with async_advisory_lock(journal.root/'locks'/(group['group_id']+'.resume.lock')):
         prior=_resume_request(journal,caller,request_id,digest)
         if prior:return prior
+        from .ownership import recheck_releasing
+        recheck_releasing(journal,worker_id)
         row,group=owned_worker(journal,caller,worker_id);assert_released(journal,row)
         registry=Registry(journal);parent=registry.verify(caller.key,caller.incarnation)
         from .policy import load
@@ -154,6 +159,7 @@ async def resume_worker(journal,caller,worker_id,text,completion_mode=None,clien
                           wall_time_seconds=lease['spec']['wall_time_seconds'],group_wall_seconds=local['group_wall_seconds'])
             response={'worker_id':worker_id,'task_id':task_id,'group_id':group['group_id'],'native_id':row['native_id'],
                       'completion_generation':phase,'state':'QUEUED','client_request_id':request_id}
+            response.update(completion_notice(task_id,completion_mode or policy['completion_mode']))
             active=db.execute("SELECT COUNT(*) FROM workers WHERE state NOT IN ('RELEASED_RESUMABLE','FAILED','EXITED')").fetchone()[0]
             require(active<local["workers_total"],'CAPACITY_UNAVAILABLE','No safe native worker slot is available')
             from .usage.service import Usage
@@ -197,6 +203,11 @@ def reconcile_owned(journal,caller,group_id,*,dry_run=False):
     owner_path=journal.root/'groups'/group_id/'owner.json'
     if owner_path.exists() and owned_status(json.loads(owner_path.read_text())['owner'])!='DEAD':return []
     changes=[]
+    if not dry_run:
+        from .ownership import recheck_releasing
+        for worker in recheck_releasing(journal):
+            if journal.one('SELECT 1 FROM workers WHERE worker_id=? AND group_id=?',(worker,group_id)):
+                changes.append({'worker_id':worker,'state':'RELEASED_RESUMABLE','basis':'teardown closure re-checked: every captured birth is DEAD'})
     for row in journal.all('SELECT * FROM workers WHERE group_id=?',(group_id,)):
         unfinished=journal.all('SELECT state FROM tasks WHERE worker_id=? AND generation=?',(row['worker_id'],row['generation']))
         if row['state']=='RELEASED_RESUMABLE' and all(t['state'] in TERMINAL for t in unfinished):continue
@@ -209,3 +220,19 @@ def reconcile_owned(journal,caller,group_id,*,dry_run=False):
                 db.execute("UPDATE peer_instances SET status='offline' WHERE peer_key=?",(row['peer_key'],))
             journal.event(row['worker_id'],'dead-owner-reconciled',changes[-1])
     return changes
+
+
+def completion_notice(task_id,mode):
+    """Say plainly whether this resumed phase will push its completion.
+
+    A wait-mode resume never pushes, even while the group's passive route
+    reports push_ready. The caller gets the exact command that collects the
+    result and turns push on if the wait times out.
+    """
+    wait='npeer wait '+task_id+' --timeout-ms 30000 --on-timeout push --json'
+    value={'completion_mode':mode,'push_configured':mode=='push','wait_command':wait,
+           'result_command':'npeer result '+task_id+' --json'}
+    if mode!='push':
+        value['completion_notice']=('This resumed phase uses wait mode, so no completion will be pushed. '
+                                    'Run wait_command to collect it; on timeout it switches this phase to push.')
+    return value

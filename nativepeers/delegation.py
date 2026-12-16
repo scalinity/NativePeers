@@ -238,6 +238,9 @@ class Delegation:
             worker['lease']['usage_at_spawn']=assessment
             worker['lease']['usage_demand']=[sha256([assessment['provider'],assessment['home'],assessment['scope'],p['pool_id']]) for p in assessment['pools']]
         policy['usage_at_spawn']=quota
+        from .ownership import recheck_releasing
+        # A worker left RELEASING by an UNCERTAIN teardown holds a slot until it is re-judged (a check stays read-only).
+        if not check:recheck_releasing(self.journal)
         active=self.journal.one("SELECT COUNT(*) AS count FROM workers WHERE state NOT IN ('RELEASED_RESUMABLE','FAILED','EXITED')")['count']
         if check:
             # The shared normalization above does no reservation or materialization.
@@ -396,6 +399,7 @@ class Delegation:
             result['notifications']=[describe(self.journal,route) for route in result['notifications']]
             annotate(result,readiness(self.journal,group['parent_key'],renew=False),
                      push=any(route['mode']=='push' for route in result['notifications']))
+            latest_phase(result,json.loads(group['policy_json']).get('phases',{}))
         from .fallback import result_details
         from .routing import unread_replies
         unread=unread_replies(self.journal,[t['task_id'] for t in result['tasks'] if t['state'] in TERMINAL])
@@ -619,3 +623,30 @@ class Delegation:
         group=self.group(caller,handle)
         require(caller.key==group['parent_key'],'APPROVAL_BLOCKED','Only the owning parent can cancel this work')
         return await group_call(self.journal,group['group_id'],'cancel',{'caller_key':caller.key,'handle':handle,'reason':bounded_text(reason)})
+
+
+OPEN_ROUTES=('UNCLAIMED','MIRROR_PENDING','MIRROR_SURFACING','WAIT_LEASED','PUSH_SUBMITTING','NOTIFICATION_UNKNOWN')
+
+
+def latest_phase(result,phases):
+    """Report whether the newest completion phase will push.
+
+    push_ready describes the parent's passive route for the whole group. A
+    resumed phase in wait mode never pushes, so status names that phase and
+    the exact command that collects it instead of leaving push_ready to imply it.
+    """
+    routes=result.get('notifications') or []
+    if not routes:return
+    route=max(routes,key=lambda r:r['completion_generation'])
+    push=route['mode']=='push'
+    tasks=list(phases.get(str(route['completion_generation']),[]))
+    value=dict(completion_generation=route['completion_generation'],mode=route['mode'],state=route['state'],task_ids=tasks,
+               push_configured=push,will_push=bool(push and result.get('push_ready')))
+    if not push and len(tasks)==1:
+        value['wait_command']='npeer wait '+tasks[0]+' --timeout-ms 30000 --on-timeout push --json'
+    result['latest_completion']=value
+    if not push and route['state'] in OPEN_ROUTES:
+        how=value.get('wait_command') or 'npeer wait TASK_ID --timeout-ms 30000 --on-timeout push --json'
+        result['warnings']=[*result.get('warnings',[]),
+            f"Completion phase {route['completion_generation']} uses wait mode, so it will not push even though "
+            f"push_ready is {str(bool(result.get('push_ready'))).lower()}. Collect it with {how}"]
