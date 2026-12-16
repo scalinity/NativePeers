@@ -216,9 +216,9 @@
   "current_protected_baseline": "evidence/private/live-usage/baseline.json",
   "current_review": {
     "branch": "fix/issues-62-66-parent-wait",
-    "code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+    "code_commit": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
     "evidence": "evidence/issues-62-66-parent-wait.json",
-    "source_map_sha256": "1a45b037c03feff2dc9d2805687965dc3212fb503675f2319214576dd0cbb2cb",
+    "source_map_sha256": "ad81d15ceb8777cd9df78e5a611c994bf5919bbfdec98e44afa4f7ab7c7995d8",
     "status": "SOURCE_PASS_RUNTIME_NOT_RUN"
   },
   "feature_work": {
@@ -234,8 +234,8 @@
   "git": {
     "base_commit": "aee377649702bbfb7ba47c562a001287905319a8",
     "branch": "fix/issues-62-66-parent-wait",
-    "code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
-    "last_verified_publication": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+    "code_commit": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
+    "last_verified_publication": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
     "owned_uncommitted_changes": []
   },
   "historical_blockers": [
@@ -305,8 +305,8 @@
     "branch": "fix/issues-62-66-parent-wait",
     "repository": "https://github.com/scalinity/NativePeers",
     "status": "PUSHED",
-    "verified_remote_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
-    "verified_remote_code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+    "verified_remote_commit": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
+    "verified_remote_code_commit": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
     "source_zip_uploaded": false,
     "scope": "Verified remote product source commit. Later evidence and documentation publication commits are descendants; native acceptance remains operation-specific."
   },
@@ -321,12 +321,12 @@
     "python_issue_regressions": {
       "status": "PASS",
       "command": ".venv/bin/python -m pytest -q tests/unit/test_parent_wait_regressions.py tests/unit/test_bridge_backend.py",
-      "output": "New regressions: UNCERTAIN release finished only after a SIGTERM-ignoring descendant exits; release refused while the controller, native process or an unresolved birth is live or pipes and provider exit are unproved; prepare failure writes task.started and a failed task.terminal; failed teardown closes the open generation; bridge input resumes a worker whose last birth exited; result carries the error; wait-mode resume and status notices; documented resume examples use push."
+      "output": "New regressions: UNCERTAIN release finished only after a SIGTERM-ignoring descendant exits; release refused while the controller, native process or an unresolved birth is live or pipes and provider exit are unproved; prepare failure writes task.started and a failed task.terminal; failed teardown closes the open generation; bridge input resumes a worker whose last birth exited; result carries the error; wait-mode resume and status notices; documented resume examples use push. Follow-up after review: will_push is false for a push route that will not push again (RETAINED, NOTIFICATION_UNKNOWN, a held wait lease, delivered)."
     },
     "claude_mod_liveness": {
       "status": "PASS",
       "command": "bun test tests/liveness.test.ts tests/planner.test.ts tests/agents.test.ts tests/transcript.test.ts",
-      "output": "49 pass, 0 fail with a local stand-in for the claude-code module. claude plugin test was not run: hooks modules are turned off in the verifying environment."
+      "output": "50 pass, 0 fail with a local stand-in for the claude-code module, including a provider fallback that keeps an ended worker running. claude plugin test was not run: hooks modules are turned off in the verifying environment."
     }
   },
   "transports": {
@@ -335,7 +335,7 @@
     "codex_queue": "Native ordinary/standalone seam PASS and actual product cross/same-provider messages ingested"
   },
   "uncertain_submissions": [],
-  "updated_at": "2026-12-16T18:43:18.813847-05:00",
+  "updated_at": "2026-12-16T18:50:22.903341-05:00",
   "publication_history": [
     {
       "stage": "USAGE_INTELLIGENCE_COMPLETE",
@@ -2933,6 +2933,33 @@
         "evidence": "evidence/issue-67-runtime-updates.json",
         "source_map_sha256": "a88a5c5173ba6d8bbb6d944a2aa7d106ee46dddca19804eda43061b2bb2b4b9c",
         "status": "SOURCE_PASS_RUNTIME_ADMITTED"
+      }
+    },
+    {
+      "stage": "issues-62-66-source-verification",
+      "updated_at": "2026-12-16T18:43:18.813847-05:00",
+      "git": {
+        "base_commit": "aee377649702bbfb7ba47c562a001287905319a8",
+        "branch": "fix/issues-62-66-parent-wait",
+        "code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+        "last_verified_publication": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+        "owned_uncommitted_changes": []
+      },
+      "publication": {
+        "branch": "fix/issues-62-66-parent-wait",
+        "repository": "https://github.com/scalinity/NativePeers",
+        "status": "PUSHED",
+        "verified_remote_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+        "verified_remote_code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+        "source_zip_uploaded": false,
+        "scope": "Verified remote product source commit. Later evidence and documentation publication commits are descendants; native acceptance remains operation-specific."
+      },
+      "current_review": {
+        "branch": "fix/issues-62-66-parent-wait",
+        "code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+        "evidence": "evidence/issues-62-66-parent-wait.json",
+        "source_map_sha256": "1a45b037c03feff2dc9d2805687965dc3212fb503675f2319214576dd0cbb2cb",
+        "status": "SOURCE_PASS_RUNTIME_NOT_RUN"
       }
     }
   ],

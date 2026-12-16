@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+  "code_commit": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
   "reviewed_commit": "aee377649702bbfb7ba47c562a001287905319a8",
   "publication_branch": "fix/issues-62-66-parent-wait",
-  "updated_at": "2026-12-16T18:43:18.813847-05:00",
+  "updated_at": "2026-12-16T18:50:22.903341-05:00",
   "current_record": "evidence/issues-62-66-parent-wait.json",
   "file_classes": {
     "product": {
@@ -47,7 +47,7 @@
         "nativepeers/completion_delivery.py": "c4324f8e1351ef61222ba59b7a4411f90709f440c3bf9d57eae33b6e1d633da6",
         "nativepeers/control.py": "24ca225df430ba63bc411e2ad266816d562a57760a136de6e50c4c7cb86f1e40",
         "nativepeers/core.py": "9d29ff63b016e9b9a7a34b0212231ad6bea77b5d524e5ed3c0a313062cea27b5",
-        "nativepeers/delegation.py": "188b8058fa03aa967d6027d90109ec1f3a824ed58958b352d344f45be8883cd4",
+        "nativepeers/delegation.py": "f58997b0c73e570688f19e65d30ef8f24af74a0763381416d03cef1b135175e2",
         "nativepeers/desktop_host.py": "d31795ce8509b7ad43813ae1f450c19240940a592aad7b70d24806cfce3317e3",
         "nativepeers/errors.py": "66e93425ffffffb2a066d7492cff8f398a30df9bcae596c45d5328785c6ee6c6",
         "nativepeers/fallback.py": "62cd4b1ff02f0d8280f5427de0f9710aa298e70c2f827f8c28d687efcbeb0481",
@@ -118,7 +118,7 @@
         "uv.lock": "a33d1bfa4a2adcc269114931f84df7085b405c0cea80db78bfce50e46834fd50"
       },
       "file_count": 108,
-      "sha256": "1a45b037c03feff2dc9d2805687965dc3212fb503675f2319214576dd0cbb2cb"
+      "sha256": "ad81d15ceb8777cd9df78e5a611c994bf5919bbfdec98e44afa4f7ab7c7995d8"
     },
     "launchers": {
       "files": {
@@ -143,15 +143,15 @@
         "integrations/claude/mod/np/hooks/bridge.ts": "c628238857f4e8d08a6957dba21fbe1179a1e70d28ca8cfc0b447deea37948e5",
         "integrations/claude/mod/np/hooks/hooks.json": "d842d789476d67282d0f04b7e5fdc68a3d981ccec65dd79cfa2d11eed13fb828",
         "integrations/claude/mod/np/hooks/inputs.ts": "dd3dda6ad6ac43d586eef1eab5b3b02278ede2800a08f009c1409260545fed57",
-        "integrations/claude/mod/np/hooks/liveness.ts": "a7c61fc7817fe8b1dfc09d010edcd814fd4329d1ee92c1f1ab199e31aebd3a72",
+        "integrations/claude/mod/np/hooks/liveness.ts": "e84a1c4a9aa8cdbe890ff667c47850c3fb1293468fe1449249fb7683f78e4cd5",
         "integrations/claude/mod/np/hooks/mirror.ts": "d5b0843e46e4ad4c6b0b1f2a14ef24d632463e0fb006bcbb894aaaa76a76e1dd",
         "integrations/claude/mod/np/hooks/register.tsx": "a35c5002afa5f5add28c9b34b1e8f4078aa14d28a56af48c16fdcb56968b83ea",
-        "integrations/claude/mod/np/hooks/shadow.ts": "8dd3343f57e2357d57e50df2a1684203b594a1de3b3abdf826892d225e73bd3e",
+        "integrations/claude/mod/np/hooks/shadow.ts": "cb2691614893b0044e6c23b937a17cc7f326b878ad987a18f587b1d832c4c2c4",
         "integrations/claude/mod/np/hooks/state.ts": "66395eb53c95422476da2a9b4273683eefe72f6c844c7080023cdb2bb59c31a7",
         "integrations/claude/mod/np/hooks/transcript.ts": "60831235dc021b3c6c015e41be825319501300ea03430dfd145d9e23ea343589",
         "integrations/claude/mod/np/hooks/ui.tsx": "0925d02cf618222ad6d396d9c27a16afd6f40ac8a736a02fd716a7639df65f94",
         "integrations/claude/mod/np/tests/agents.test.ts": "ab77cd5b8b18e9b3fc97971d86014c506bffced13ed31fe4801419c27e9363b5",
-        "integrations/claude/mod/np/tests/liveness.test.ts": "02d5c12d7a4b59a82373b5a87f76626e1e4d35431743735d7865d1b938a7faf8",
+        "integrations/claude/mod/np/tests/liveness.test.ts": "2243cecc8cb44b5a55b73b91dfd163434cc5ca68d65bde5aa62eb74d801cf451",
         "integrations/claude/mod/np/tests/planner.test.ts": "925f34f200cda0fefe430813e0c3db2aea6445239b51eb770d529e48ecd9b211",
         "integrations/claude/mod/np/tests/transcript.test.ts": "2330355b8592a683a68bac380ff48c8aaee355e10d783a0a5f6b40143b999862",
         "integrations/claude/mod/np/tests/ui.test.tsx": "dda045e19997d669f1f2b2a824bf9256add3fdd9d7ba2e46da19009eef50ff38",
@@ -162,7 +162,7 @@
         "integrations/zsh/gemini.zsh": "25947321b1a6603681efcc7a58b68aad1c169357ca8ac77d324c49cc785e9bc5"
       },
       "file_count": 27,
-      "sha256": "952c4297255fadc3ebd6bc23dcf520b20d2cca8a54714a86b3631b8e03f871c9"
+      "sha256": "6320cc8942b0870fd2e2d63a017945b55253ff298aeda88209f7289e4a40fa4c"
     },
     "tests": {
       "files": {
@@ -378,7 +378,7 @@
         "tests/unit/test_notification_upgrade.py": "29c383f4eb3e476dd6c7bd9eca1c194c21a50138a8f34790fd90503317786ec4",
         "tests/unit/test_operation_readiness.py": "7aa01a26172af194001fca7431fef03a8dbd3a6e833d03b0fdd6e8ae57cbecdc",
         "tests/unit/test_owned_caller_identity.py": "aa8a619371bd04c92b8161c0e0167fe45df8a2f449092f7da6543241b247216c",
-        "tests/unit/test_parent_wait_regressions.py": "fe95c8906e8d340db417a73e2ae725c973bdda9fb24d9be7275b44346cf68a38",
+        "tests/unit/test_parent_wait_regressions.py": "fceb88e64c3074df02fc016d4081d041cd81317188eb843e4b777f247a7cc90d",
         "tests/unit/test_process.py": "0ff58a74a48d49f263a2d02d599f66104d90c8d70e5c55a7e49bba086d1d30f2",
         "tests/unit/test_provider_errors.py": "bd7e2628d964fa2a45f4d2988f304b4e3381984f253ce0d40c95a38cbe43cf54",
         "tests/unit/test_quiet_close_tui_probe.py": "78a7a446fe1a8686c3e9758cab953b5aac09ab0f9ab675e47b9aaec601d567c5",
@@ -419,7 +419,7 @@
         "tests/unit/test_writing_results.py": "248609a3f84ae20a0a8df37f16e34f4f8ed03ec07376f207ccefb3f7ceb039fd"
       },
       "file_count": 251,
-      "sha256": "6538cb63515f8d91c4351ac564aa5f04124ba931be38f267627b262be4192cf5"
+      "sha256": "ba4a0e21b92489421cf03c3f182e022221979c528d01fe6043c36888508a00a3"
     }
   },
   "operation_checks": [

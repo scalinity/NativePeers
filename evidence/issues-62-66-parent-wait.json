@@ -13,12 +13,12 @@
     "python_issue_regressions": {
       "status": "PASS",
       "command": ".venv/bin/python -m pytest -q tests/unit/test_parent_wait_regressions.py tests/unit/test_bridge_backend.py",
-      "output": "New regressions: UNCERTAIN release finished only after a SIGTERM-ignoring descendant exits; release refused while the controller, native process or an unresolved birth is live or pipes and provider exit are unproved; prepare failure writes task.started and a failed task.terminal; failed teardown closes the open generation; bridge input resumes a worker whose last birth exited; result carries the error; wait-mode resume and status notices; documented resume examples use push."
+      "output": "New regressions: UNCERTAIN release finished only after a SIGTERM-ignoring descendant exits; release refused while the controller, native process or an unresolved birth is live or pipes and provider exit are unproved; prepare failure writes task.started and a failed task.terminal; failed teardown closes the open generation; bridge input resumes a worker whose last birth exited; result carries the error; wait-mode resume and status notices; documented resume examples use push. Follow-up after review: will_push is false for a push route that will not push again (RETAINED, NOTIFICATION_UNKNOWN, a held wait lease, delivered)."
     },
     "claude_mod_liveness": {
       "status": "PASS",
       "command": "bun test tests/liveness.test.ts tests/planner.test.ts tests/agents.test.ts tests/transcript.test.ts",
-      "output": "49 pass, 0 fail with a local stand-in for the claude-code module. claude plugin test was not run: hooks modules are turned off in the verifying environment."
+      "output": "50 pass, 0 fail with a local stand-in for the claude-code module, including a provider fallback that keeps an ended worker running. claude plugin test was not run: hooks modules are turned off in the verifying environment."
     }
   },
   "operation_checks": [
@@ -29,7 +29,7 @@
     }
   ],
   "behavior": "A mirrored worker whose follow-up was refused, or whose resumed generation failed before it started, ends with a report instead of waiting. A release that teardown left UNCERTAIN is finished once every captured birth is DEAD. A wait-mode resume says that it will not push and gives the wait command.",
-  "code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+  "code_commit": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
   "source": {
     "nativepeers/__init__.py": "b6d1dec7be33131154b7e7d544a84d6e7861a2cbd0c54f8162dbbbf48fd575fb",
     "nativepeers/__main__.py": "6d8b7d7846a845059d7a3107143f11131f63c5511d669b44085b15ec5e3d2279",
@@ -70,7 +70,7 @@
     "nativepeers/completion_delivery.py": "c4324f8e1351ef61222ba59b7a4411f90709f440c3bf9d57eae33b6e1d633da6",
     "nativepeers/control.py": "24ca225df430ba63bc411e2ad266816d562a57760a136de6e50c4c7cb86f1e40",
     "nativepeers/core.py": "9d29ff63b016e9b9a7a34b0212231ad6bea77b5d524e5ed3c0a313062cea27b5",
-    "nativepeers/delegation.py": "188b8058fa03aa967d6027d90109ec1f3a824ed58958b352d344f45be8883cd4",
+    "nativepeers/delegation.py": "f58997b0c73e570688f19e65d30ef8f24af74a0763381416d03cef1b135175e2",
     "nativepeers/desktop_host.py": "d31795ce8509b7ad43813ae1f450c19240940a592aad7b70d24806cfce3317e3",
     "nativepeers/errors.py": "66e93425ffffffb2a066d7492cff8f398a30df9bcae596c45d5328785c6ee6c6",
     "nativepeers/fallback.py": "62cd4b1ff02f0d8280f5427de0f9710aa298e70c2f827f8c28d687efcbeb0481",
@@ -140,6 +140,6 @@
     "schemas/usage.v1.json": "e54657a2fbfb30424fd09017ee08772ee67730215bbec6f25237f165cf2c303e",
     "uv.lock": "a33d1bfa4a2adcc269114931f84df7085b405c0cea80db78bfce50e46834fd50"
   },
-  "source_map_sha256": "1a45b037c03feff2dc9d2805687965dc3212fb503675f2319214576dd0cbb2cb",
-  "updated_at": "2026-12-16T18:43:18.813847-05:00"
+  "source_map_sha256": "ad81d15ceb8777cd9df78e5a611c994bf5919bbfdec98e44afa4f7ab7c7995d8",
+  "updated_at": "2026-12-16T18:50:22.903341-05:00"
 }
