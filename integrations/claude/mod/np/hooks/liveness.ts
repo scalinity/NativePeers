@@ -64,3 +64,13 @@ export function terminalFromResult(r: any, generation: number, seq: number): Act
   if (r.error && (r.error.code || r.error.message)) data.error = { code: String(r.error.code ?? 'UNKNOWN'), message: String(r.error.message ?? r.error.code ?? '').slice(0, 1000) }
   return { seq, kind: 'task.terminal', generation, task_id: r.task_id ?? undefined, item: null, data } as Activity
 }
+
+// A provider fallback carries the task on to another worker: the bridge says so with continued_by on an activity
+// page, `pending` while the replacement is prepared and `moved` once it runs. Every generation on this worker may
+// have ended then, but the run has not: the shadow follows the replacement instead of ending.
+export function continuing(batch: any, workerId: string | undefined): boolean {
+  const c = batch?.continued_by
+  if (!c) return false
+  if (c.state === 'pending') return true
+  return c.state === 'moved' && !!c.worker_id && c.worker_id !== workerId
+}

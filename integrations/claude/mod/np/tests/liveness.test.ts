@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { NOT_READY_MS, awaitedGeneration, live, openGenerations, refusalReport, terminalFromResult, unstartedGeneration } from '../hooks/liveness'
+import { NOT_READY_MS, awaitedGeneration, continuing, live, openGenerations, refusalReport, terminalFromResult, unstartedGeneration } from '../hooks/liveness'
 import type { NpInput, NpShadow } from '../types'
 
 function shadow(extra: Partial<NpShadow> = {}): NpShadow {
@@ -66,4 +66,13 @@ test('an admitted follow-up queued behind the running generation is not mistaken
 test('issue 62: CALLER_NOT_READY is retried with the same request for a bounded time that fits inside one step', () => {
   expect(NOT_READY_MS).toBeGreaterThan(30 * 1000)
   expect(NOT_READY_MS).toBeLessThan(8 * 60 * 1000)
+})
+
+test('a provider fallback keeps an ended worker running until the replacement is followed', () => {
+  expect(continuing({ continued_by: { state: 'pending', from_generation: 1, task_id: 't1' } }, 'w1')).toBe(true)
+  expect(continuing({ continued_by: { state: 'moved', worker_id: 'w2', task_id: 't1', generation: 1 } }, 'w1')).toBe(true)
+  // Already following the replacement, or no continuation: nothing carries the run on.
+  expect(continuing({ continued_by: { state: 'moved', worker_id: 'w2' } }, 'w2')).toBe(false)
+  expect(continuing({ events: [] }, 'w1')).toBe(false)
+  expect(continuing(undefined, 'w1')).toBe(false)
 })

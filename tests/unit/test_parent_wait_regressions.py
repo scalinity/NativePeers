@@ -274,6 +274,16 @@ class ResumeCompletionModeTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result['latest_completion']['will_push'])
         self.assertNotIn('warnings', result)
 
+    def test_a_push_phase_that_will_not_push_again_is_not_reported_as_pushing(self):
+        for state in ('RETAINED', 'NOTIFICATION_UNKNOWN', 'WAIT_LEASED', 'MIRROR_DELIVERED'):
+            with self.subTest(state):
+                result = {'push_ready': True, 'notifications': [{'completion_generation': 1, 'mode': 'push', 'state': state}]}
+                latest_phase(result, {'1': ['first']})
+                self.assertFalse(result['latest_completion']['will_push'])
+        result = {'push_ready': False, 'notifications': [{'completion_generation': 1, 'mode': 'push', 'state': 'UNCLAIMED'}]}
+        latest_phase(result, {'1': ['first']})
+        self.assertFalse(result['latest_completion']['will_push'])
+
     def test_completion_notice_is_plain_for_both_modes(self):
         self.assertNotIn('completion_notice', completion_notice('t', 'push'))
         self.assertIn('wait mode', completion_notice('t', 'wait')['completion_notice'])

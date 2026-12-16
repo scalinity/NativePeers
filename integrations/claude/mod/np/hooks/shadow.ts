@@ -8,7 +8,7 @@ import { NAMES, SENTINEL, shadowModel } from './agents'
 import { HANDBACK_TOOL, followUp, handbackRequired, isBrief, requestId, unforwarded } from './inputs'
 import { MIRROR_TOOL, claimedReport, finalAnswer, foldedAnswer, openStep, planBatch, retainedLine, taskAddress, toolResult } from './mirror'
 import { NONE, getIndex, getMember, setFaults, setMember } from './state'
-import { NOT_READY, NOT_READY_MS, NOT_READY_PAUSE_MS, awaitedGeneration, live, refusalReport, terminalFromResult, unstartedGeneration } from './liveness'
+import { NOT_READY, NOT_READY_MS, NOT_READY_PAUSE_MS, awaitedGeneration, continuing, live, refusalReport, terminalFromResult, unstartedGeneration } from './liveness'
 import type { Activity, Summary } from './mirror'
 
 const STEP_CAP_MS = 8 * 60 * 1000
@@ -84,6 +84,15 @@ function ending(e: TurnStepInput, s: NpShadow, answer: string, report: string, o
 
 // Transport errors are retried with backoff; after five the step fails closed
 // through the registration's .catch.
+// Whether this worker's activity has more to show, or a provider fallback carries its task on elsewhere.
+// A failed look proves nothing, so it counts as continuing and the main loop polls as before.
+async function continues($: EngineInterface, s: NpShadow): Promise<boolean> {
+  try {
+    const batch = await request($, 'GET', `/v1/workers/${s.workerId}/activity?after=${s.cursor}&wait_ms=0&max=1`)
+    return continuing(batch, s.workerId) || (Array.isArray(batch?.events) && batch.events.length > 0)
+  } catch { return true }
+}
+
 async function poll($: EngineInterface, path: string): Promise<any> {
   const backoff = [500, 1000, 2000, 4000, 8000]
   for (let attempt = 0;;attempt++) {
@@ -214,7 +223,8 @@ export async function* stepShadow($: EngineInterface, e: TurnStepInput, s: NpSha
   }
   // Nothing is left to run: every generation has ended and every follow-up was refused. The run ends here with
   // its kept report, or with why no new task started; waiting on activity would wait for ever (issue 62).
-  if (!live(s)) {
+  // A provider fallback that carries the task to a replacement worker is still running, so the bridge is asked first.
+  if (!live(s) && !(await continues($, s))) {
     const report = s.report ?? refusalReport(s)
     if (s.report === undefined && !needsHandback(s)) yield say(report)
     Object.assign(s, { phase: 'COMPLETING', report, inflight: undefined })
@@ -310,7 +320,7 @@ export async function* stepShadow($: EngineInterface, e: TurnStepInput, s: NpSha
     // quiet minutes the step ends on a 'waiting' mirror call, which may hold.
     if (now - began > STEP_CAP_MS && open.tools === 0) {
       // Defensive: a step that finds nothing left to run ends instead of starting a wait that cannot end.
-      if (!live(s)) {
+      if (!live(s) && !continuing({ continued_by: moved }, s.workerId)) {
         const report = s.report ?? refusalReport(s)
         Object.assign(s, { phase: 'COMPLETING', report, inflight: undefined })
         const end = ending(e, s, open.answer, report, usage, open.block++)

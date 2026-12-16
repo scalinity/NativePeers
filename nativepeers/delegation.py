@@ -626,6 +626,10 @@ class Delegation:
 
 
 OPEN_ROUTES=('UNCLAIMED','MIRROR_PENDING','MIRROR_SURFACING','WAIT_LEASED','PUSH_SUBMITTING','NOTIFICATION_UNKNOWN')
+# A push route still ahead of its push: the supervisor pushes only from UNCLAIMED (a mirror-owned route falls back
+# to it), and PUSH_SUBMITTING is that push under way. RETAINED, NOTIFICATION_UNKNOWN, a held wait lease and
+# delivered states push nothing more on their own.
+PUSH_AHEAD=('UNCLAIMED','MIRROR_PENDING','MIRROR_SURFACING','PUSH_SUBMITTING')
 
 
 def latest_phase(result,phases):
@@ -641,7 +645,7 @@ def latest_phase(result,phases):
     push=route['mode']=='push'
     tasks=list(phases.get(str(route['completion_generation']),[]))
     value=dict(completion_generation=route['completion_generation'],mode=route['mode'],state=route['state'],task_ids=tasks,
-               push_configured=push,will_push=bool(push and result.get('push_ready')))
+               push_configured=push,will_push=bool(push and result.get('push_ready') and route['state'] in PUSH_AHEAD))
     if not push and len(tasks)==1:
         value['wait_command']='npeer wait '+tasks[0]+' --timeout-ms 30000 --on-timeout push --json'
     result['latest_completion']=value
