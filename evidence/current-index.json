@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "code_commit": "233292ae5b68154204814b789b851af57081b3dc",
-  "reviewed_commit": "544f765df55ff80308c5456e944d4e62905c9dd3",
-  "publication_branch": "fix/issue-67-runtime-updates",
-  "updated_at": "2026-11-27T01:08:47.072620-05:00",
-  "current_record": "evidence/issue-67-runtime-updates.json",
+  "code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+  "reviewed_commit": "aee377649702bbfb7ba47c562a001287905319a8",
+  "publication_branch": "fix/issues-62-66-parent-wait",
+  "updated_at": "2026-12-16T18:43:18.813847-05:00",
+  "current_record": "evidence/issues-62-66-parent-wait.json",
   "file_classes": {
     "product": {
       "files": {
@@ -33,21 +33,21 @@
         "nativepeers/antigravity_install.py": "6a565ad9d3403c839992e72631d431ae357b8f047ddc980a7bc2aa59e93bc291",
         "nativepeers/artifacts.py": "0b629f1e480ce25460ab188ca219a03f6e310d1313d76e9df9123ae563f9fe32",
         "nativepeers/bridge.py": "a43d85540a908a8e230d5ad2c0d6ae9263c1ca9d0e4dbb30281fb034dad7507b",
-        "nativepeers/bridge_backend.py": "28edd5af838bbb6e127f60c84b57c8876bb9424d2c1e27d4ce2e12904a3b9afa",
+        "nativepeers/bridge_backend.py": "cd42b00cdf590ae9b615f2fadecf6720cb4e5d8de49c0a053c32d2bb27435515",
         "nativepeers/budget.py": "06f3fdd8e211068c8e7b949ae16f418fef7a9881f747693330e373bebb58cf4e",
         "nativepeers/caller.py": "da4b377af33d54dbc96d6288e37a4f793567f988d0305a1a633bb6bb0019f93d",
         "nativepeers/change_preview.py": "b9237b96069cdd19403c0137e910654f28d1e1831a6cc89fd4aa4759470bb3c1",
         "nativepeers/claude_mod_check.py": "10a72fc1f0bae52928d86c5585420e3fe69115303c7a9ce0abc6daf97f794a71",
         "nativepeers/claude_mod_install.py": "ccab3cfd4abe468c45d79a93690d23a3ca87cabafa1e6c795e7a11c5d2501f67",
         "nativepeers/claude_stream.py": "a164a9c677783ae180b7c2913dd3e17948459f51b7eaaf59ade9efa5e30ecc6e",
-        "nativepeers/cleanup.py": "9d5bb2b6023bf630e66675007807c354664c92fa53e475ff79a0d9b06d66988f",
+        "nativepeers/cleanup.py": "782ab18f2cd1666cf452440cfaf8a92ed34099a4c94af69a724f6595c259f61c",
         "nativepeers/cli.py": "96896c59b97d962cb52869803738c0c8bdd3903d18a259e6efb5bed37b82fa57",
         "nativepeers/compact.py": "2ee0720326f15d585e287257002aa6a5482f329eb5d669a7621873ecc64e4de2",
         "nativepeers/compatibility.py": "aef26668484f95baeec4304f75790e49faeff20183f3ac131c43024e4f00d0eb",
         "nativepeers/completion_delivery.py": "c4324f8e1351ef61222ba59b7a4411f90709f440c3bf9d57eae33b6e1d633da6",
         "nativepeers/control.py": "24ca225df430ba63bc411e2ad266816d562a57760a136de6e50c4c7cb86f1e40",
         "nativepeers/core.py": "9d29ff63b016e9b9a7a34b0212231ad6bea77b5d524e5ed3c0a313062cea27b5",
-        "nativepeers/delegation.py": "e5c2e7e0332a87f5c1e4563bbb142b55b3d87f9760704419d3787d8b196e5479",
+        "nativepeers/delegation.py": "188b8058fa03aa967d6027d90109ec1f3a824ed58958b352d344f45be8883cd4",
         "nativepeers/desktop_host.py": "d31795ce8509b7ad43813ae1f450c19240940a592aad7b70d24806cfce3317e3",
         "nativepeers/errors.py": "66e93425ffffffb2a066d7492cff8f398a30df9bcae596c45d5328785c6ee6c6",
         "nativepeers/fallback.py": "62cd4b1ff02f0d8280f5427de0f9710aa298e70c2f827f8c28d687efcbeb0481",
@@ -67,7 +67,7 @@
         "nativepeers/models.py": "de17e04d5eda71a961b40b5123ba1a1642483f22cefc38cd0d6a0d6ff7f80adb",
         "nativepeers/notification_policy.py": "f61af4495fea105d2ae2db74546e34945058a9823c565274f01c9c5992cefca5",
         "nativepeers/notifications.py": "325f0dbf1588930198362af5d04081f5d0e848f9bc7102b8fa2b5070bb81858e",
-        "nativepeers/ownership.py": "38b87083a2735233ef497db7f0a453cb60f5b0088d31cae8317181946e04e2a5",
+        "nativepeers/ownership.py": "471291fd94fc7664d3eb8da040644819eaf90c165c21433933b6e8de03089b2b",
         "nativepeers/pagination.py": "bad84fca93aa76b359a1569a2927327a07f61a229086cb5525c0720289b99612",
         "nativepeers/policy.py": "80be827ae6ceb3bd7199200ea04141ef0693e48e45b200766340b69ade82d701",
         "nativepeers/presentation.py": "98771f0e89e6ae71e9edb0b1621fbc78f1691c703ba50f670bb827c288e15f30",
@@ -78,7 +78,7 @@
         "nativepeers/readiness.py": "b671e414ed98fb085a005ce604783367eedf52e48ef170c0df711a8d3181bcef",
         "nativepeers/receipts.py": "ca559249b8983fb77cbb3554faa70d41446deadda46a870faf49eb198dcbf7cd",
         "nativepeers/reconcile.py": "db39b9500f1c0237ce3f1084d772b796ec0558be3045aa8ff3e6dc0f40075f36",
-        "nativepeers/recovery.py": "f6367bb82b03612d0efaeee4949cca401aae883c1efd96c51eeefc652e163015",
+        "nativepeers/recovery.py": "771dcad6dcb8c06767de2e9708315b813e5e0c45fb7ba3bb3e2cd0a5e009a380",
         "nativepeers/registry.py": "76bd8005f7a203332ad5abbcc61f8e2fcbebae0b374944ea5d30c4d75fd89b99",
         "nativepeers/routing.py": "8ff2c427eb13e1cbe42199cc372e3aa02612cb611ec3398a4c581556955c8e3d",
         "nativepeers/runtime_updates.py": "ffba020086b51900cf28af98bdb1dc363953e4135d7f59506656368a2a108671",
@@ -100,7 +100,7 @@
         "nativepeers/usage/service.py": "21472e05c8f45b1d498b8d57da3ba6a372ea67db10c15d2626e849a26e08339e",
         "nativepeers/usage/statusline.py": "287ad26df3d5ccc50f0137efa9fafe96707a8a3761620177461cdffed23c0af9",
         "nativepeers/usage/store.py": "3b637e95f332d1d64e1419fa1f81ad19136b2799a425450326664784d64e2adb",
-        "nativepeers/worker_process.py": "8f12e604c58d5ed5cde0351879937a580ad707c13950476d9a91ee65b6a1d75c",
+        "nativepeers/worker_process.py": "52d5cd538a0e23dbb6de288892b81fec77f755023707a15f9c5e4d1a5dad1521",
         "nativepeers/worker_report.py": "22f6e29aa584a6fc483fd4694cdf5f172ce5e002ee53794c377ed10d5c900bea",
         "nativepeers/worker_visibility.py": "9da5f83e8c0d984f096b1305eaf5515819d1943b000e23e50af22392d75d480f",
         "nativepeers/workspace_retirement.py": "d5dd5ae0c3f7d5ac768e8c9c11b0d54f90f988b6a2862659eb58b68ecd1d280d",
@@ -118,7 +118,7 @@
         "uv.lock": "a33d1bfa4a2adcc269114931f84df7085b405c0cea80db78bfce50e46834fd50"
       },
       "file_count": 108,
-      "sha256": "a88a5c5173ba6d8bbb6d944a2aa7d106ee46dddca19804eda43061b2bb2b4b9c"
+      "sha256": "1a45b037c03feff2dc9d2805687965dc3212fb503675f2319214576dd0cbb2cb"
     },
     "launchers": {
       "files": {
@@ -143,13 +143,15 @@
         "integrations/claude/mod/np/hooks/bridge.ts": "c628238857f4e8d08a6957dba21fbe1179a1e70d28ca8cfc0b447deea37948e5",
         "integrations/claude/mod/np/hooks/hooks.json": "d842d789476d67282d0f04b7e5fdc68a3d981ccec65dd79cfa2d11eed13fb828",
         "integrations/claude/mod/np/hooks/inputs.ts": "dd3dda6ad6ac43d586eef1eab5b3b02278ede2800a08f009c1409260545fed57",
+        "integrations/claude/mod/np/hooks/liveness.ts": "a7c61fc7817fe8b1dfc09d010edcd814fd4329d1ee92c1f1ab199e31aebd3a72",
         "integrations/claude/mod/np/hooks/mirror.ts": "d5b0843e46e4ad4c6b0b1f2a14ef24d632463e0fb006bcbb894aaaa76a76e1dd",
         "integrations/claude/mod/np/hooks/register.tsx": "a35c5002afa5f5add28c9b34b1e8f4078aa14d28a56af48c16fdcb56968b83ea",
-        "integrations/claude/mod/np/hooks/shadow.ts": "172c450ec62a14f0a99590c71c4293337c9f0ab0d4ae9e9172e65b351859b7a6",
+        "integrations/claude/mod/np/hooks/shadow.ts": "8dd3343f57e2357d57e50df2a1684203b594a1de3b3abdf826892d225e73bd3e",
         "integrations/claude/mod/np/hooks/state.ts": "66395eb53c95422476da2a9b4273683eefe72f6c844c7080023cdb2bb59c31a7",
         "integrations/claude/mod/np/hooks/transcript.ts": "60831235dc021b3c6c015e41be825319501300ea03430dfd145d9e23ea343589",
         "integrations/claude/mod/np/hooks/ui.tsx": "0925d02cf618222ad6d396d9c27a16afd6f40ac8a736a02fd716a7639df65f94",
         "integrations/claude/mod/np/tests/agents.test.ts": "ab77cd5b8b18e9b3fc97971d86014c506bffced13ed31fe4801419c27e9363b5",
+        "integrations/claude/mod/np/tests/liveness.test.ts": "02d5c12d7a4b59a82373b5a87f76626e1e4d35431743735d7865d1b938a7faf8",
         "integrations/claude/mod/np/tests/planner.test.ts": "925f34f200cda0fefe430813e0c3db2aea6445239b51eb770d529e48ecd9b211",
         "integrations/claude/mod/np/tests/transcript.test.ts": "2330355b8592a683a68bac380ff48c8aaee355e10d783a0a5f6b40143b999862",
         "integrations/claude/mod/np/tests/ui.test.tsx": "dda045e19997d669f1f2b2a824bf9256add3fdd9d7ba2e46da19009eef50ff38",
@@ -159,8 +161,8 @@
         "integrations/codex/skills/nativepeers/SKILL.md": "9d9b885a50209c56e2ec9fa17b94c8cf0bfe59ae341f8f3ff63871fedb00c958",
         "integrations/zsh/gemini.zsh": "25947321b1a6603681efcc7a58b68aad1c169357ca8ac77d324c49cc785e9bc5"
       },
-      "file_count": 25,
-      "sha256": "2453e190f9e4c5a2219bef9c9565b9f4ff4db2803dfb9027006a190438404bec"
+      "file_count": 27,
+      "sha256": "952c4297255fadc3ebd6bc23dcf520b20d2cca8a54714a86b3631b8e03f871c9"
     },
     "tests": {
       "files": {
@@ -327,7 +329,7 @@
         "tests/unit/test_app_server_cleanup.py": "37222e019d6bd39caa84f3fcca86668d27de09df0f65adf0372380e88b6a728d",
         "tests/unit/test_artifact_export.py": "42c2fa5f04259775526fc1c4361196f54386f45c878d6da44355b4d12ef4ce43",
         "tests/unit/test_artifacts_and_authority.py": "5465da5fafca65ca3685b13087bd523ce46399f2bde93bd5fe604ad42cbb1fed",
-        "tests/unit/test_bridge_backend.py": "c477d0b0280775888531056e8151b7185530e6ef45a2f1b748bc69cfb82566ab",
+        "tests/unit/test_bridge_backend.py": "130f4967986f906f6bd99f752ed8a9624c5f05c272c4ff0a59f0648d6a845a5f",
         "tests/unit/test_budget.py": "3c34925d914c003748e934f0ee33103f1843e5e36a7ff6a8ef112eb00600967c",
         "tests/unit/test_cancellation.py": "beab72164159d39595cc9b1b7db35117117ddf9eea9687af18de539381f0ca92",
         "tests/unit/test_change_preview.py": "b72481bad00e896d0e954b7e170b81bd0f2163eb2464bbb4b1a8fd2a697dd1d9",
@@ -376,6 +378,7 @@
         "tests/unit/test_notification_upgrade.py": "29c383f4eb3e476dd6c7bd9eca1c194c21a50138a8f34790fd90503317786ec4",
         "tests/unit/test_operation_readiness.py": "7aa01a26172af194001fca7431fef03a8dbd3a6e833d03b0fdd6e8ae57cbecdc",
         "tests/unit/test_owned_caller_identity.py": "aa8a619371bd04c92b8161c0e0167fe45df8a2f449092f7da6543241b247216c",
+        "tests/unit/test_parent_wait_regressions.py": "fe95c8906e8d340db417a73e2ae725c973bdda9fb24d9be7275b44346cf68a38",
         "tests/unit/test_process.py": "0ff58a74a48d49f263a2d02d599f66104d90c8d70e5c55a7e49bba086d1d30f2",
         "tests/unit/test_provider_errors.py": "bd7e2628d964fa2a45f4d2988f304b4e3381984f253ce0d40c95a38cbe43cf54",
         "tests/unit/test_quiet_close_tui_probe.py": "78a7a446fe1a8686c3e9758cab953b5aac09ab0f9ab675e47b9aaec601d567c5",
@@ -415,43 +418,15 @@
         "tests/unit/test_worktrees_and_contracts.py": "5a27c9593b3df25dbd7587e34f01e51461f6d6d54ba40f1590a93c9ab47b3d97",
         "tests/unit/test_writing_results.py": "248609a3f84ae20a0a8df37f16e34f4f8ed03ec07376f207ccefb3f7ceb039fd"
       },
-      "file_count": 250,
-      "sha256": "67a91dbdd1261696918d766f66a6da4d66907e48d5c884936aaaafb5a53af9b1"
+      "file_count": 251,
+      "sha256": "6538cb63515f8d91c4351ac564aa5f04124ba931be38f267627b262be4192cf5"
     }
   },
   "operation_checks": [
     {
-      "operation": "runtime-check-qualify",
-      "provider": "antigravity",
-      "status": "PASS",
-      "parent_context": "unbound runtime-check --qualify from the issue-67 worktree interpreter; model_inputs 0; native_acceptance NOT_RUN",
-      "runtime_sha256": "89d0b97a9ebcefcaebbdfe4ffeb2de877ef92ee4504de188e35a38489136be13"
-    },
-    {
-      "operation": "runtime-check-apply",
-      "provider": "grok",
-      "status": "PASS",
-      "parent_context": "unbound runtime-check --apply from the issue-67 worktree interpreter; hidden switch accepted; model_inputs 0; native_acceptance NOT_RUN",
-      "runtime_sha256": "8b5f67b24f2cc9a4341d8e2eb7f67e3228d7d647ed04752a4f932f7133e5ab08"
-    },
-    {
-      "operation": "spawn-check-neon-xhigh",
-      "provider": "antigravity",
-      "status": "PASS",
-      "parent_context": "registered Grok parent and the installed launcher; one analysis inherit-read-only worker; model_input_submitted false",
-      "runtime_sha256": "89d0b97a9ebcefcaebbdfe4ffeb2de877ef92ee4504de188e35a38489136be13"
-    },
-    {
-      "operation": "hydrogen-low-worker-turn",
-      "provider": "antigravity",
-      "status": "PASS",
-      "parent_context": "registered Grok parent; group cc095959-8d99-4bb8-af54-d794e20dedfe; npeer result COMPLETED; summary ready; model_observed gemini-4-hydrogen-low",
-      "runtime_sha256": "89d0b97a9ebcefcaebbdfe4ffeb2de877ef92ee4504de188e35a38489136be13"
-    },
-    {
-      "operation": "whoami-after-claude-continue",
-      "status": "PASS",
-      "parent_context": "unit test test_whoami_uses_the_live_claude_binding_after_continue; a live claude -c process was not started"
+      "operation": "claude-mod-shadow-live",
+      "status": "NOT_RUN",
+      "parent_context": "Claude Code mod; no live Claude Code session with mods enabled was available; shadow liveness is covered by pure unit tests only"
     }
   ],
   "source_map_scope": "Product Python, schemas and dependency definitions only; launchers, integrations and tests have independent class digests.",
