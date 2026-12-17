@@ -8,6 +8,7 @@ import { NAMES, SENTINEL, shadowModel } from './agents'
 import { HANDBACK_TOOL, followUp, handbackRequired, isBrief, requestId, unforwarded } from './inputs'
 import { MIRROR_TOOL, claimedReport, finalAnswer, foldedAnswer, openStep, planBatch, retainedLine, taskAddress, toolResult } from './mirror'
 import { NONE, getIndex, getMember, setFaults, setMember } from './state'
+import { NOT_READY, NOT_READY_MS, NOT_READY_PAUSE_MS, awaitedGeneration, continuing, live, refusalReport, terminalFromResult, unstartedGeneration } from './liveness'
 import type { Activity, Summary } from './mirror'
 
 const STEP_CAP_MS = 8 * 60 * 1000
@@ -83,6 +84,15 @@ function ending(e: TurnStepInput, s: NpShadow, answer: string, report: string, o
 
 // Transport errors are retried with backoff; after five the step fails closed
 // through the registration's .catch.
+// Whether this worker's activity has more to show, or a provider fallback carries its task on elsewhere.
+// A failed look proves nothing, so it counts as continuing and the main loop polls as before.
+async function continues($: EngineInterface, s: NpShadow): Promise<boolean> {
+  try {
+    const batch = await request($, 'GET', `/v1/workers/${s.workerId}/activity?after=${s.cursor}&wait_ms=0&max=1`)
+    return continuing(batch, s.workerId) || (Array.isArray(batch?.events) && batch.events.length > 0)
+  } catch { return true }
+}
+
 async function poll($: EngineInterface, path: string): Promise<any> {
   const backoff = [500, 1000, 2000, 4000, 8000]
   for (let attempt = 0;;attempt++) {
@@ -121,14 +131,21 @@ async function bind($: EngineInterface, s: NpShadow): Promise<string | undefined
 
 async function forward($: EngineInterface, s: NpShadow, input: NpInput, mode: 'queue' | 'steer'): Promise<string> {
   input.attempts += 1
-  try {
-    const r = await request($, 'POST', `/v1/workers/${s.workerId}/input`, { client_request_id: requestId(input.uuid), text: input.text, origin: input.origin, mode, delivery_owner: 'mirror' })
-    Object.assign(input, { forwarded: true, disposition: r.disposition, reason: r.reason, generation: r.generation })
-    // An accepted input starts another generation: the kept report no longer ends the run. A refused one keeps it.
-    if (r.disposition !== 'refused') { s.report = undefined;s.handbacks = undefined }
-  } catch (error) {
-    const code = error instanceof BridgeError ? error.code : 'TRANSPORT'
-    if (input.attempts >= 3 || !['BRIDGE_UNREACHABLE', 'BRIDGE_DOWN'].includes(code)) Object.assign(input, { forwarded: true, disposition: 'refused', reason: code })
+  // A worker that is starting or releasing refuses before anything is sent: the same request ID is sent
+  // again for a while (the bridge admits it once) instead of dropping the follow-up at once.
+  const notReadyUntil = (await $.clock.now()) + NOT_READY_MS
+  for (;;) {
+    try {
+      const r = await request($, 'POST', `/v1/workers/${s.workerId}/input`, { client_request_id: requestId(input.uuid), text: input.text, origin: input.origin, mode, delivery_owner: 'mirror' })
+      Object.assign(input, { forwarded: true, disposition: r.disposition, reason: r.reason, generation: r.generation })
+      // An accepted input starts another generation: the kept report no longer ends the run. A refused one keeps it.
+      if (r.disposition !== 'refused') { s.report = undefined;s.handbacks = undefined }
+    } catch (error) {
+      const code = error instanceof BridgeError ? error.code : 'TRANSPORT'
+      if (code === NOT_READY && (await $.clock.now()) < notReadyUntil) { await sleep($, NOT_READY_PAUSE_MS);continue }
+      if (input.attempts >= 3 || !['BRIDGE_UNREACHABLE', 'BRIDGE_DOWN'].includes(code)) Object.assign(input, { forwarded: true, disposition: 'refused', reason: code })
+    }
+    break
   }
   await saveShadow($, s)
   if (input.disposition === 'refused') return `↳ follow-up not delivered: ${input.reason ?? 'refused'}\n`
@@ -195,6 +212,7 @@ export async function* stepShadow($: EngineInterface, e: TurnStepInput, s: NpSha
       return end.done
     }
   }
+  const began = await $.clock.now()
   if (s.inflight) {
     yield say(`[mirror resumed after reload; up to ${s.inflight.to - s.inflight.from} activity events may be missing here — the native history is complete]\n`)
     s.inflight = undefined
@@ -203,9 +221,14 @@ export async function* stepShadow($: EngineInterface, e: TurnStepInput, s: NpSha
     const note = await forward($, s, input, o.followupMode === 'steer-if-supported' && o.steer ? 'steer' : 'queue')
     if (note) yield say(note)
   }
-  // Every follow-up was refused after the run had answered: no generation starts, so the kept report ends the run.
-  if (s.report !== undefined && ['COMPLETING', 'COMPLETED'].includes(s.phase) && !unforwarded(s.inputs).length) {
-    const end = ending(e, s, open.answer, s.report, 0, open.block++)
+  // Nothing is left to run: every generation has ended and every follow-up was refused. The run ends here with
+  // its kept report, or with why no new task started; waiting on activity would wait for ever (issue 62).
+  // A provider fallback that carries the task to a replacement worker is still running, so the bridge is asked first.
+  if (!live(s) && !(await continues($, s))) {
+    const report = s.report ?? refusalReport(s)
+    if (s.report === undefined && !needsHandback(s)) yield say(report)
+    Object.assign(s, { phase: 'COMPLETING', report, inflight: undefined })
+    const end = ending(e, s, open.answer, report, 0, open.block++)
     await saveShadow($, s)
     for (const chunk of end.chunks) yield chunk
     return end.done
@@ -217,7 +240,7 @@ export async function* stepShadow($: EngineInterface, e: TurnStepInput, s: NpSha
     continuesAfter: (g: number) => (moved && moved.from_generation === g) ||
       s.inputs.some(i => i.forwarded && i.generation !== undefined && i.generation > g && !s.terminals.includes(i.generation)) }
   const opened = await $.clock.now()
-  let quietSince = opened, lastBeat = opened
+  let quietSince = opened, lastBeat = opened, silent = 0
   while (true) {
     // An adopted or re-attached shadow's first page replays history: its age is not display latency.
     const backfill = s.cursor === 0 && s.deliveryOwner === 'native'
@@ -225,6 +248,18 @@ export async function* stepShadow($: EngineInterface, e: TurnStepInput, s: NpSha
     const events: Activity[] = Array.isArray(batch.events) ? batch.events : []
     moved = batch.continued_by
     const plan = planBatch(events, open, ctx, s.usageCumulative)
+    // An admitted follow-up whose task ended before it started (its controller failed first) can leave no
+    // activity at all. After two empty polls the bridge's recorded result for exactly that generation ends it.
+    let synthetic: Activity | undefined
+    silent = events.length ? 0 : silent + 1
+    const unstarted = silent >= 2 && plan.end === null ? unstartedGeneration(s) : undefined
+    if (unstarted !== undefined) {
+      try { synthetic = terminalFromResult(await request($, 'GET', `/v1/workers/${s.workerId}/result`), unstarted, s.cursor) } catch { /* no result yet */ }
+      if (synthetic) {
+        Object.assign(s, { generation: unstarted, taskId: synthetic.task_id ?? s.taskId })
+        if (!s.terminals.includes(unstarted)) s.terminals.push(unstarted)
+      }
+    }
     if (plan.consumed !== null) {
       for (const ev of events) {
         if (ev.seq > plan.consumed) break
@@ -250,8 +285,8 @@ export async function* stepShadow($: EngineInterface, e: TurnStepInput, s: NpSha
       yield { kind: 'stop', stopReason: 'tool_use', usage: null }
       return result(e, open.answer, 'tool_use', plan.toolUses, usage, s.provider)
     }
-    if (plan.end === 'terminal' && plan.terminal) {
-      const t = plan.terminal
+    if ((plan.end === 'terminal' && plan.terminal) || synthetic) {
+      const t = (plan.end === 'terminal' && plan.terminal) || synthetic!
       // The transaction's answer, not a cached generation label, decides whether
       // this run won surfacing. A lost reply or an earlier surfacing is uncertain.
       const surfaced = await surface($, { worker_id: s.workerId, task_id: t.task_id, generation: t.generation })
@@ -283,11 +318,20 @@ export async function* stepShadow($: EngineInterface, e: TurnStepInput, s: NpSha
     const now = await $.clock.now()
     // A single step is aborted by the engine after 600 s (gate G8): past eight
     // quiet minutes the step ends on a 'waiting' mirror call, which may hold.
-    if (now - opened > STEP_CAP_MS && open.tools === 0) {
+    if (now - began > STEP_CAP_MS && open.tools === 0) {
+      // Defensive: a step that finds nothing left to run ends instead of starting a wait that cannot end.
+      if (!live(s) && !continuing({ continued_by: moved }, s.workerId)) {
+        const report = s.report ?? refusalReport(s)
+        Object.assign(s, { phase: 'COMPLETING', report, inflight: undefined })
+        const end = ending(e, s, open.answer, report, usage, open.block++)
+        await saveShadow($, s)
+        for (const chunk of end.chunks) yield chunk
+        return end.done
+      }
       s.waits += 1
       const r = 'wait-' + s.waits
       const input = { title: `${s.provider} is still working`, kind: 'wait', ref: r }
-      s.pendingRefs = { ...s.pendingRefs, [r]: { item: 'wait' + s.waits, kind: 'wait', startSeq: s.cursor, title: input.title, detail: '', generation: s.generation } }
+      s.pendingRefs = { ...s.pendingRefs, [r]: { item: 'wait' + s.waits, kind: 'wait', startSeq: s.cursor, title: input.title, detail: '', generation: awaitedGeneration(s) } }
       Object.assign(s, { phase: 'TOOL_PENDING', inflight: undefined });await saveShadow($, s)
       const index = open.block++, id = toolId()
       yield { kind: 'tool', index, id, name: MIRROR_TOOL }
@@ -311,11 +355,16 @@ export async function mirrorCall($: EngineInterface, agentId: string | undefined
     return { deny: 'Internal NativePeers display tool: calls outside a NativePeers shadow are refused.' }
   let text: string
   if (pending.kind === 'wait') {
+    // Returns on new activity, on a follow-up that only the next step can forward, or when nothing is left
+    // to run: a wait that only watched activity could hold for ever (issue 62).
+    text = `[${s.provider}] activity resumed`
     while (!signal.aborted) {
       const batch = await poll($, `/v1/workers/${s.workerId}/activity?after=${s.cursor}&wait_ms=20000&max=1`)
       if (batch.events?.length) break
+      const now = await loadShadow($, agentId)
+      if (now && unforwarded(now.inputs).length) { text = `[${s.provider}] a follow-up is waiting to be forwarded`;break }
+      if (now && !live(now)) { text = `[${s.provider}] no task is running`;break }
     }
-    text = `[${s.provider}] activity resumed`
   } else if (pending.immediate) {
     const batch = await poll($, `/v1/workers/${s.workerId}/activity?after=${pending.startSeq - 1}&max=1`)
     text = toolResult(s.provider, pending, batch.events ?? [], limit).text

@@ -27,7 +27,7 @@ These are source findings. The computer-use tool refuses access to `com.openai.c
 
 `npeer groups --mine --json`, `npeer status GROUP_ID --json`, and retained results continue to expose workers and exact native IDs. `history_visibility` separates requested policy, capability acknowledgment, returned native source, and `desktop_verification`. A runtime acknowledgment never fills in Desktop verification.
 
-Use `npeer resume-worker WORKER_ID --task-file /absolute/followup.txt --completion-mode wait --client-request-id UNIQUE_ID --json` for owned automated resume. Reuse the exact request ID after a lost response; do not start another writer. `npeer resume-command WORKER_ID --json` provides the exact manual command, native environment, and visibility limitations.
+Use `npeer resume-worker WORKER_ID --task-file /absolute/followup.txt --completion-mode push --client-request-id UNIQUE_ID --json` for owned automated resume. A `wait` resume never pushes its completion, even when status shows `push_ready: true`. Reuse the exact request ID after a lost response; do not start another writer. `npeer resume-command WORKER_ID --json` provides the exact manual command, native environment, and visibility limitations.
 
 Native resume rejects archived IDs until unarchive. Histories archived by NativePeers cleanup have an explicit exact-ID unarchive prerequisite. Automated resume performs it after ownership reservation and stops on an uncertain response without replay or task input. Manual commands repeat the pinned `CODEX_HOME` for both unarchive and resume. Legacy leases keep their old executable: an unclassified legacy worker can become visible after unarchive, and its output states that limitation.
 

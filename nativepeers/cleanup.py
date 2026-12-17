@@ -155,6 +155,11 @@ def plan(journal,caller,worker_ids,*,timeout=5,max_entries=10000,max_bytes=ARTIF
             and type(max_bytes) is int and 0<max_bytes<=ARTIFACT_MAX,'PROTOCOL_ERROR','Invalid cleanup inspection bounds')
     # Authorize the complete explicit selection before inspecting any retained content.
     owned=[_owned(journal,caller,worker) for worker in worker_ids]
+    from .ownership import recheck_releasing
+    # A release left UNCERTAIN at teardown is re-judged first; one whose captured births have all exited is released.
+    if any(row['state']=='RELEASING' for row,_ in owned):
+        for worker in recheck_releasing(journal):
+            if worker in worker_ids:owned=[_owned(journal,caller,w) for w in worker_ids];break
     deadline=time.monotonic()+timeout;candidates=[]
     for row,lease in owned:
         value={'worker_id':row['worker_id'],'title':row['role_title'],'provider':row['provider'],'generation':row['generation'],'safe_candidate':False,

@@ -215,11 +215,11 @@
   },
   "current_protected_baseline": "evidence/private/live-usage/baseline.json",
   "current_review": {
-    "branch": "fix/issue-67-runtime-updates",
-    "code_commit": "233292ae5b68154204814b789b851af57081b3dc",
-    "evidence": "evidence/issue-67-runtime-updates.json",
-    "source_map_sha256": "a88a5c5173ba6d8bbb6d944a2aa7d106ee46dddca19804eda43061b2bb2b4b9c",
-    "status": "SOURCE_PASS_RUNTIME_ADMITTED"
+    "branch": "fix/issues-62-66-parent-wait",
+    "code_commit": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
+    "evidence": "evidence/issues-62-66-parent-wait.json",
+    "source_map_sha256": "ad81d15ceb8777cd9df78e5a611c994bf5919bbfdec98e44afa4f7ab7c7995d8",
+    "status": "SOURCE_PASS_RUNTIME_NOT_RUN"
   },
   "feature_work": {
     "name": "live-usage-sources",
@@ -232,10 +232,10 @@
   },
   "fingerprints": "evidence/fingerprints.json",
   "git": {
-    "base_commit": "544f765df55ff80308c5456e944d4e62905c9dd3",
-    "branch": "fix/issue-67-runtime-updates",
-    "code_commit": "233292ae5b68154204814b789b851af57081b3dc",
-    "last_verified_publication": "233292ae5b68154204814b789b851af57081b3dc",
+    "base_commit": "aee377649702bbfb7ba47c562a001287905319a8",
+    "branch": "fix/issues-62-66-parent-wait",
+    "code_commit": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
+    "last_verified_publication": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
     "owned_uncommitted_changes": []
   },
   "historical_blockers": [
@@ -302,21 +302,31 @@
   "project": "/Users/danny/Documents/Tools/NativePeers",
   "protected_files": "evidence/protected-files.json",
   "publication": {
-    "branch": "fix/issue-67-runtime-updates",
+    "branch": "fix/issues-62-66-parent-wait",
     "repository": "https://github.com/scalinity/NativePeers",
     "status": "PUSHED",
-    "verified_remote_commit": "233292ae5b68154204814b789b851af57081b3dc",
-    "verified_remote_code_commit": "233292ae5b68154204814b789b851af57081b3dc",
+    "verified_remote_commit": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
+    "verified_remote_code_commit": "6d7a7fac9aea32844058bfe2c00b7b0bbdfd0fe7",
     "source_zip_uploaded": false,
     "scope": "Verified remote product source commit. Later evidence and documentation publication commits are descendants; native acceptance remains operation-specific."
   },
   "schema_version": 2,
-  "stage": "issue-67-source-verification",
+  "stage": "issues-62-66-source-verification",
   "tests_current": {
     "python_before_publication": {
       "status": "FAIL",
-      "command": "OPENBLAS_NUM_THREADS=1 .venv/bin/python -m pytest -q",
-      "output": "2 failed, 1240 passed, 5 skipped, 1117 subtests passed in 341.66s. Both failures are the previous source-map hash of nativepeers/caller.py. Pytest was reparented so its ancestry does not include grok."
+      "command": ".venv/bin/python -m pytest -q",
+      "output": "54 failed, 1219 passed, 26 skipped, 1087 subtests passed in 399.40s on a Linux cloud container without native provider runtimes. 49 of the failures also fail on unmodified main aee3776 in the same container (runtime updates, desktop host, gemini shell, native usage command, cancellation and provider fallback claude streams). The other five were two source-map hashes of nativepeers/bridge_backend.py and three manual-resume tests whose row fixtures have no state; the resume fix now reads that field with get, and those tests pass."
+    },
+    "python_issue_regressions": {
+      "status": "PASS",
+      "command": ".venv/bin/python -m pytest -q tests/unit/test_parent_wait_regressions.py tests/unit/test_bridge_backend.py",
+      "output": "New regressions: UNCERTAIN release finished only after a SIGTERM-ignoring descendant exits; release refused while the controller, native process or an unresolved birth is live or pipes and provider exit are unproved; prepare failure writes task.started and a failed task.terminal; failed teardown closes the open generation; bridge input resumes a worker whose last birth exited; result carries the error; wait-mode resume and status notices; documented resume examples use push. Follow-up after review: will_push is false for a push route that will not push again (RETAINED, NOTIFICATION_UNKNOWN, a held wait lease, delivered)."
+    },
+    "claude_mod_liveness": {
+      "status": "PASS",
+      "command": "bun test tests/liveness.test.ts tests/planner.test.ts tests/agents.test.ts tests/transcript.test.ts",
+      "output": "50 pass, 0 fail with a local stand-in for the claude-code module, including a provider fallback that keeps an ended worker running. claude plugin test was not run: hooks modules are turned off in the verifying environment."
     }
   },
   "transports": {
@@ -325,7 +335,7 @@
     "codex_queue": "Native ordinary/standalone seam PASS and actual product cross/same-provider messages ingested"
   },
   "uncertain_submissions": [],
-  "updated_at": "2026-11-27T01:08:47.072620-05:00",
+  "updated_at": "2026-12-16T18:50:22.903341-05:00",
   "publication_history": [
     {
       "stage": "USAGE_INTELLIGENCE_COMPLETE",
@@ -2896,6 +2906,60 @@
         "evidence": "evidence/issue-59-named-spawn.json",
         "source_map_sha256": "f58ee29d194660244db5d34b763d6d7c1c7145050990ec465fc58eb1fa5200a8",
         "status": "SOURCE_PASS_INSTALLED_NOT_RUN"
+      }
+    },
+    {
+      "stage": "issue-67-source-verification",
+      "updated_at": "2026-11-27T01:08:47.072620-05:00",
+      "git": {
+        "base_commit": "544f765df55ff80308c5456e944d4e62905c9dd3",
+        "branch": "fix/issue-67-runtime-updates",
+        "code_commit": "233292ae5b68154204814b789b851af57081b3dc",
+        "last_verified_publication": "233292ae5b68154204814b789b851af57081b3dc",
+        "owned_uncommitted_changes": []
+      },
+      "publication": {
+        "branch": "fix/issue-67-runtime-updates",
+        "repository": "https://github.com/scalinity/NativePeers",
+        "status": "PUSHED",
+        "verified_remote_commit": "233292ae5b68154204814b789b851af57081b3dc",
+        "verified_remote_code_commit": "233292ae5b68154204814b789b851af57081b3dc",
+        "source_zip_uploaded": false,
+        "scope": "Verified remote product source commit. Later evidence and documentation publication commits are descendants; native acceptance remains operation-specific."
+      },
+      "current_review": {
+        "branch": "fix/issue-67-runtime-updates",
+        "code_commit": "233292ae5b68154204814b789b851af57081b3dc",
+        "evidence": "evidence/issue-67-runtime-updates.json",
+        "source_map_sha256": "a88a5c5173ba6d8bbb6d944a2aa7d106ee46dddca19804eda43061b2bb2b4b9c",
+        "status": "SOURCE_PASS_RUNTIME_ADMITTED"
+      }
+    },
+    {
+      "stage": "issues-62-66-source-verification",
+      "updated_at": "2026-12-16T18:43:18.813847-05:00",
+      "git": {
+        "base_commit": "aee377649702bbfb7ba47c562a001287905319a8",
+        "branch": "fix/issues-62-66-parent-wait",
+        "code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+        "last_verified_publication": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+        "owned_uncommitted_changes": []
+      },
+      "publication": {
+        "branch": "fix/issues-62-66-parent-wait",
+        "repository": "https://github.com/scalinity/NativePeers",
+        "status": "PUSHED",
+        "verified_remote_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+        "verified_remote_code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+        "source_zip_uploaded": false,
+        "scope": "Verified remote product source commit. Later evidence and documentation publication commits are descendants; native acceptance remains operation-specific."
+      },
+      "current_review": {
+        "branch": "fix/issues-62-66-parent-wait",
+        "code_commit": "739ff6a0edf96c767363e6b4f722cd106aca9325",
+        "evidence": "evidence/issues-62-66-parent-wait.json",
+        "source_map_sha256": "1a45b037c03feff2dc9d2805687965dc3212fb503675f2319214576dd0cbb2cb",
+        "status": "SOURCE_PASS_RUNTIME_NOT_RUN"
       }
     }
   ],
